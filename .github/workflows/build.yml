@@ -47,7 +47,31 @@ jobs:
           cp styles.xml app/src/main/res/values/styles.xml
           cp build.gradle.kts app/build.gradle.kts
 
-          printf '// Root project build file\n' > build.gradle.kts
+          cat > settings.gradle.kts <<'EOF'
+          pluginManagement {
+              repositories {
+                  google()
+                  mavenCentral()
+                  gradlePluginPortal()
+              }
+          }
+
+          dependencyResolutionManagement {
+              repositories {
+                  google()
+                  mavenCentral()
+              }
+          }
+
+          rootProject.name = "ArtDropAut"
+          include(":app")
+          EOF
+
+          cat > build.gradle.kts <<'EOF'
+          plugins {
+              id("com.android.application") version "8.7.3" apply false
+          }
+          EOF
 
       - name: Build debug APK
         run: gradle --no-daemon assembleDebug
